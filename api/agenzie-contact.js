@@ -55,6 +55,9 @@ export default async function handler(req, res) {
   if (!nome || !agenzia || !email || !richiesta) {
     return res.status(400).json({ error: 'Compilate tutti i campi' });
   }
+  if (body.privacy !== true) {
+    return res.status(400).json({ error: 'Serve la presa visione dell’informativa privacy' });
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Email non valida' });
   }

@@ -50,6 +50,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Campi obbligatori mancanti' });
   }
 
+  if (req.body.privacy !== true) {
+    return res.status(400).json({ error: 'Serve la presa visione dell’informativa privacy' });
+  }
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(email)) {
     return res.status(400).json({ error: 'Email non valida' });
