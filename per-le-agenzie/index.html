@@ -596,10 +596,7 @@ body { padding-top: 0 !important; }
     <li role="none"><a href="/contatti/" class="nf-link" role="menuitem">Contatti</a></li>
   </ul>
 
-  <a href="https://calendly.com/giuseppe-famiani-edos/discovery-meeting" class="nf-cta" target="_blank" rel="noopener">
-    <span>Prenota call</span>
-    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10M10 5l4 4-4 4"/></svg>
-  </a>
+
 
   <button class="nf-hamburger" id="navHamburger" aria-label="Apri menu">
     <span></span><span></span><span></span>
@@ -745,6 +742,16 @@ body { padding-top: 0 !important; }
         <div class="ag-campo"><label for="agEmail">Email</label><input id="agEmail" name="email" type="email" autocomplete="email" required></div>
         <div class="ag-campo"><label for="agRichiesta">Cosa vi ha chiesto il cliente?</label><textarea id="agRichiesta" name="richiesta" rows="5" required></textarea></div>
         <div class="ag-trappola" aria-hidden="true"><label for="agSito">Sito</label><input id="agSito" name="sito" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="ag-privacy">
+          <p class="ag-privacy-norma">Ai sensi e per gli effetti degli artt. 6 e 13 del Regolamento UE 2016/679 (GDPR)</p>
+          <label class="ag-privacy-check" for="agPrivacy"><input id="agPrivacy" name="privacy" type="checkbox" required><span>Ho preso visione dell&rsquo;<a href="/privacy-policy/" target="_blank" rel="noopener">informativa per il trattamento dei dati personali</a> di Edos Srl</span></label>
+        </div>
+        <style>
+          .ag-privacy-norma{font-size:.8125rem;line-height:1.5;margin:0 0 8px;opacity:.8}
+          .ag-privacy-check{display:flex;align-items:flex-start;gap:10px;font-size:.9375rem;line-height:1.5;cursor:pointer}
+          .ag-privacy-check input{width:18px;height:18px;margin-top:3px;flex-shrink:0;accent-color:#3B6FE8}
+          .ag-privacy-check a{text-decoration:underline;text-underline-offset:2px}
+        </style>
         <p class="ag-errore" id="agErrore" role="alert"></p>
         <button type="submit" class="btn-pill btn-pill-dark ag-invia" id="agInvia"><span class="btn-pill-circle"><svg viewBox="0 0 18 18" fill="none"><path d="M3.5 9h11M9.5 4.5 14 9l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Invia la richiesta</span></button>
       </form>
@@ -818,7 +825,7 @@ body { padding-top: 0 !important; }
   });
 })();
 </script>
-<script src="/js/cookie-consent.js?v=20261012" defer></script>
+<script src="/js/cookie-consent.js?v=20261201" defer></script>
 <script>
 (function(){
   var nav = document.getElementById('mainNav');
@@ -853,6 +860,8 @@ body { padding-top: 0 !important; }
     ['nome','agenzia','email','richiesta'].forEach(function(n){ f.elements[n].classList.toggle('is-err', manca.indexOf(n)>-1); });
     if(manca.length){ err.textContent='Compilate tutti i campi, per favore.'; f.elements[manca[0]].focus(); return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dati.email)){ err.textContent='Controllate l\u2019indirizzo email.'; f.elements.email.classList.add('is-err'); f.elements.email.focus(); return; }
+    if(!f.elements.privacy.checked){ err.textContent='Per inviare la richiesta serve la presa visione dell\u2019informativa privacy.'; f.elements.privacy.focus(); return; }
+    dati.privacy=true;
     Object.keys(utm).forEach(function(k){ dati[k]=utm[k]; });
     btn.disabled=true;
     fetch('/api/agenzie-contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dati)})

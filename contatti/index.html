@@ -501,11 +501,6 @@ body { padding-top: 0 !important; }
     <li role="none"><a href="/contatti/" class="nf-link" role="menuitem">Contatti</a></li>
   </ul>
 
-  <a href="https://calendly.com/giuseppe-famiani-edos/discovery-meeting" class="nf-cta" target="_blank" rel="noopener">
-    <span>Prenota call</span>
-    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10M10 5l4 4-4 4"/></svg>
-  </a>
-
   <button class="nf-hamburger" id="navHamburger" aria-label="Apri menu">
     <span></span><span></span><span></span>
   </button>
@@ -610,6 +605,20 @@ body { padding-top: 0 !important; }
             <textarea class="form-textarea" id="message" name="message" placeholder="Come gestite oggi le pratiche, o cosa state cercando" required></textarea>
             <span class="form-error" id="messageError"></span>
           </div>
+          <div class="form-group form-privacy">
+            <p class="form-privacy-norma">Ai sensi e per gli effetti degli artt. 6 e 13 del Regolamento UE 2016/679 (GDPR)</p>
+            <label class="form-privacy-check" for="privacy">
+              <input type="checkbox" id="privacy" name="privacy" required>
+              <span>Ho preso visione dell&rsquo;<a href="/privacy-policy/" target="_blank" rel="noopener">informativa per il trattamento dei dati personali</a> di Edos Srl</span>
+            </label>
+            <span class="form-error" id="privacyError"></span>
+          </div>
+          <style>
+            .form-privacy-norma{font-size:.8125rem;color:var(--text-muted);margin:0 0 8px;line-height:1.5}
+            .form-privacy-check{display:flex;align-items:flex-start;gap:10px;font-size:.875rem;line-height:1.5;color:var(--text-body);cursor:pointer}
+            .form-privacy-check input{width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--blue)}
+            .form-privacy-check a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+          </style>
           <div>
             <button type="submit" class="form-submit btn-pill btn-pill-dark" id="submitBtn"><span class="btn-pill-circle"><span class="spinner"></span><svg class="submit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span><span>Invia messaggio</span></button>
           </div>
@@ -627,16 +636,6 @@ body { padding-top: 0 !important; }
 
       <!-- SIDEBAR -->
       <div class="contact-sidebar">
-        <div class="sidebar-card reveal">
-          <div class="sidebar-label">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            Appuntamento
-          </div>
-          <h4>Preferite parlarne a voce?</h4>
-          <p>Scegliete un orario libero nel calendario: si comincia da una conversazione su come lavorate oggi.</p>
-          <div class="sidebar-cta-pill"><a href="https://calendly.com/giuseppe-famiani-edos/discovery-meeting" target="_blank" rel="noopener" class="btn-pill btn-pill-dark"><span class="btn-pill-circle"><svg viewBox="0 0 18 18" fill="none"><path d="M3.5 9h11M9.5 4.5 14 9l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Scegliete un orario</span></a></div>
-        </div>
-
         <div class="sidebar-card reveal">
           <div class="sidebar-label">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -701,6 +700,15 @@ body { padding-top: 0 !important; }
     return valid;
   }
 
+  var privacyEl=document.getElementById('privacy');
+  var privacyErr=document.getElementById('privacyError');
+  function validatePrivacy(){
+    var ok=privacyEl.checked;
+    privacyErr.textContent=ok?'':'Per inviare il messaggio serve la presa visione dell’informativa privacy';
+    return ok;
+  }
+  privacyEl.addEventListener('change',validatePrivacy);
+
   Object.keys(fields).forEach(function(key){
     var evtType=fields[key].el.tagName==='SELECT'?'change':'input';
     fields[key].el.addEventListener('blur',function(){validateField(key);});
@@ -718,6 +726,7 @@ body { padding-top: 0 !important; }
     Object.keys(fields).forEach(function(key){
       if(!validateField(key))allValid=false;
     });
+    if(!validatePrivacy())allValid=false;
     if(!allValid)return;
 
     submitBtn.classList.add('loading');
@@ -730,7 +739,8 @@ body { padding-top: 0 !important; }
       phone:document.getElementById('phone').value.trim(),
       reason:fields.reason.el.value,
       budget:document.getElementById('budget').value||'',
-      message:fields.message.el.value.trim()
+      message:fields.message.el.value.trim(),
+      privacy:privacyEl.checked
     };
 
     fetch('/api/contact',{
@@ -758,7 +768,7 @@ body { padding-top: 0 !important; }
   });
 })();
 </script>
-<script src="/js/cookie-consent.js?v=20261012" defer></script>
+<script src="/js/cookie-consent.js?v=20261201" defer></script>
 <script>
 (function(){
   var nav = document.getElementById('mainNav');
